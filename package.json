@@ -1,0 +1,27 @@
+{
+  "name": "doomstop",
+  "version": "1.0.0",
+  "description": "> A wrapper for high screen-time mobile applications that aims to reduce their doomscroll potential.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrefrg/doomstop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/andrefrg/doomstop/issues"
+  },
+  "homepage": "https://github.com/andrefrg/doomstop#readme",
+  "dependencies": {
+    "expo": "^57.0.11",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-native": "^0.86.2",
+    "react-native-webview": "^14.0.1"
+  }
+}
