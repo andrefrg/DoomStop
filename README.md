@@ -46,5 +46,5 @@ Instead of modifying closed-source native binaries, **DoomStop** embeds web view
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/TEU_USERNAME/doomstop.git](https://github.com/TEU_USERNAME/doomstop.git)
+   git clone [https://github.com/andrefrg/doomstop.git](https://github.com/andrefrg/doomstop.git)
    cd doomstop
