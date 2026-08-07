@@ -73,8 +73,21 @@ export default function App() {
           { 
             label: 'Profile', 
             getUrl: () => {
-              const profileLink = document.querySelector('a[href*="/@"]');
-              return profileLink ? profileLink.getAttribute('href') : '/profile';
+              // 1. Tenta encontrar links com '@' que pertençam ao menu do utilizador logado
+              const userAvatarLink = document.querySelector('a[data-e2e="user-avatar"], [class*="DivHeaderUserContainer"] a[href*="/@"]');
+              if (userAvatarLink && userAvatarLink.href) {
+                return userAvatarLink.href;
+              }
+              
+              // 2. Procura qualquer link que comece por '/@' fora de feeds
+              const allUserLinks = Array.from(document.querySelectorAll('a[href*="/@"]'));
+              const headerUserLink = allUserLinks.find(link => link.closest('header') || link.closest('[class*="Header"]'));
+              if (headerUserLink) {
+                return headerUserLink.href;
+              }
+
+              // 3. Fallback dinâmico: Se não encontrar o link no DOM, vai para as definições de conta
+              return 'https://www.tiktok.com/setting';
             } 
           }
         ];
