@@ -72,23 +72,40 @@ export default function App() {
           { label: 'DMs/Messages', url: '/messages' },
           { 
             label: 'Profile', 
-            getUrl: () => {
-              // 1. Tenta encontrar links com '@' que pertençam ao menu do utilizador logado
-              const userAvatarLink = document.querySelector('a[data-e2e="user-avatar"], [class*="DivHeaderUserContainer"] a[href*="/@"]');
-              if (userAvatarLink && userAvatarLink.href) {
-                return userAvatarLink.href;
-              }
-              
-              // 2. Procura qualquer link que comece por '/@' fora de feeds
-              const allUserLinks = Array.from(document.querySelectorAll('a[href*="/@"]'));
-              const headerUserLink = allUserLinks.find(link => link.closest('header') || link.closest('[class*="Header"]'));
-              if (headerUserLink) {
-                return headerUserLink.href;
-              }
+            onClick: () => {
+              const getLoggedInProfileUrl = () => {
+                try {
+                  // 1. Tenta ler do estado global do TikTok (Hydration Data)
+                  const sigiData = window.__UNIVERSAL_DATA_FOR_REHYDRATION__ || window.SIGI_STATE;
+                  if (sigiData) {
+                    const defaultScope = sigiData['$app'] || sigiData['AppModule'] || {};
+                    const user = defaultScope.user || sigiData.user || {};
+                    if (user.uniqueId) return 'https://www.tiktok.com/@' + user.uniqueId;
+                    if (user.userInfo?.user?.uniqueId) return 'https://www.tiktok.com/@' + user.userInfo.user.uniqueId;
+                  }
+                } catch (e) {
+                  console.log("Erro a ler SIGI_STATE", e);
+                }
 
-              // 3. Fallback dinâmico: Se não encontrar o link no DOM, vai para as definições de conta
-              return 'https://www.tiktok.com/setting';
-            } 
+                // 2. Tenta encontrar o botão/avatar específico da conta no cabeçalho superior direito
+                const headerProfileBtn = document.querySelector('[data-e2e="profile-icon"], [class*="DivHeaderUserContainer"] a, [class*="AvatarContainer"] a');
+                if (headerProfileBtn) {
+                  const href = headerProfileBtn.getAttribute('href');
+                  if (href && href.includes('/@')) return 'https://www.tiktok.com' + href;
+                  // Se não for um link direto, simula o clique no botão de perfil
+                  headerProfileBtn.click();
+                  return null;
+                }
+
+                // 3. Fallback: centro de definições
+                return 'https://www.tiktok.com/setting';
+              };
+
+              const profileUrl = getLoggedInProfileUrl();
+              if (profileUrl) {
+                window.location.href = profileUrl;
+              }
+            }
           }
         ];
 
@@ -97,8 +114,11 @@ export default function App() {
           button.innerText = btn.label;
           button.style.cssText = 'background: transparent; color: #fff; border: none; font-size: 14px; font-weight: bold; cursor: pointer; flex: 1; height: 100%;';
           button.onclick = function() {
-            const targetUrl = btn.getUrl ? btn.getUrl() : btn.url;
-            window.location.href = targetUrl;
+            if (btn.onClick) {
+              btn.onClick();
+            } else {
+              window.location.href = btn.url;
+            }
           };
           nav.appendChild(button);
         });
